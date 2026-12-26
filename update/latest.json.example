@@ -1,1 +1,11 @@
-{"apkUrl":"https://updates.krusabai.com/mobile-sub/MobileSub-v0.1.0.apk","forceUpdate":false,"minSupportedVersionCode":0,"publishedAt":"2026-12-26T00:00:00.000Z","releaseNotesTh":"ตัวอย่างรูปแบบเท่านั้น ห้ามอัปไฟล์นี้ขึ้น R2","sha256":"0000000000000000000000000000000000000000000000000000000000000000","sizeBytes":0,"versionCode":1,"versionName":"0.1.0"}
+{
+  "schemaVersion": 1,
+  "packageName": "com.thanadet.mobilesub",
+  "versionCode": 100,
+  "versionName": "0.1.0",
+  "minSdk": 29,
+  "apkUrl": "https://updates.example.com/mobilesub/releases/100/MobileSub-100-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.apk",
+  "bytes": 85000000,
+  "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "publishedAt": "2026-12-26T12:00:00.000Z"
+}

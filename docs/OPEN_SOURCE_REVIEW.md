@@ -1,38 +1,32 @@
-# สำรวจโอเพนซอร์สแนวเดียวกันบน GitHub
+# สำรวจโครงการต้นทางสำหรับ MobileSub
 
-สำรวจ 26 ธ.ค. 2569 ด้วย GitHub search หลายคำค้น (live captions android translation overlay, LiveSub android subtitles, whisper android live subtitles translation, android floating subtitles translate, sherpa-onnx android live caption) ตัวเลขดาวและวันอัปเดตล่าสุดเป็นภาพ ณ วันสำรวจ
+เลือก **LiveSub: Offline Translator v1.6.0** เป็นแอปอ้างอิงสำหรับเฟส 0 บน **Infinix NOTE 50 Pro+ 5G** เพราะใช้ชุดเทคโนโลยีใกล้กับ [แผน MobileSub](PLAN.md) ที่สุด และตั้งค่าให้ทดสอบอังกฤษ จีนกลาง และญี่ปุ่นไปเป็นไทยด้วยโมเดลถอดเสียงเดียวกันได้ เตรียม APK จากโค้ดต้นทางก่อน เมื่อพร้อมเชื่อมต่อโทรศัพท์จึงติดตั้งและเก็บผลบนเครื่องจริง [ซอร์ส LiveSub รุ่นที่เลือก](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/tree/a6617901610cb21cc311044aa2c0b30113cf5c1d)
 
-## สรุปสั้น
+## เปรียบเทียบตัวเลือก
 
-มีคนทำแนวนี้แจกฟรีแล้วหลายตัว และมีตัวที่ตรงกับที่เราต้องการเกือบทั้งหมด ไม่ควรเริ่มจากศูนย์โดยไม่ลองของเดิมก่อน ตัวที่ควรเอาไปพิสูจน์ในเฟส 0 คือ **R-Dilipkumar/LiveSub-Offline-Translator** (MIT, Kotlin) เพราะเป็นสูตรเดียวกันเป๊ะ: จับเสียงในโทรศัพท์หรือไมค์ ถอดเสียงในเครื่องด้วย Sherpa-ONNX แปลในเครื่องด้วย ML Kit ขึ้นซับลอยทับแอปอื่น และรองรับภาษาปลายทางของ ML Kit ซึ่งรวมไทย
+| โครงการ | ส่วนที่ตรงกับ MobileSub | ข้อจำกัดสำหรับการทดสอบหรือการนำโค้ดมาใช้ | แหล่งข้อมูล |
+| --- | --- | --- | --- |
+| LiveSub v1.6.0 | Kotlin และ Compose จับเสียงในเครื่องและจากไมค์ ใช้ Sherpa-ONNX, SenseVoice, Silero VAD และ ML Kit พร้อมซับลอยและประวัติ | แอปรองรับภาษากว้างกว่ารุ่นแรกของ MobileSub เมนูเป็นอังกฤษและรัสเซีย โค้ด MIT ส่วนโมเดลและ ML Kit มีเงื่อนไขของตนเอง | [README ของรุ่นที่เลือก](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/blob/a6617901610cb21cc311044aa2c0b30113cf5c1d/README.md), [ใบอนุญาตโค้ด](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/blob/a6617901610cb21cc311044aa2c0b30113cf5c1d/LICENSE) |
+| SUBRIMA | ใช้ `AudioPlaybackCapture` และ `MediaProjection` พร้อม ML Kit และซับลอย | ใช้ Java และ Vosk เป็นตัวถอดเสียงหลัก ส่วน Silero ใช้ระบุภาษา เหมาะเป็นข้อมูลอ้างอิงเรื่องการจับเสียงและซับลอย โค้ดใช้ GPL-3.0 | [โครงสร้างและใบอนุญาต SUBRIMA](https://github.com/y-haviv/android-subtitle-overlay#current-runtime-pipeline) |
+| RealTimeSub | จับเสียงภายใน 16 kHz ใช้ ASR และ ML Kit ในเครื่อง พร้อมแสดงซับลอย | ใช้ whisper.cpp และ VAD ที่วัดพลังงานเสียง ปลายทางเป็นจีนตัวเต็มและใช้เสียงภายในอย่างเดียว หน้า repo ที่ตรวจไม่พบใบอนุญาตโค้ด | [ซอร์สและขั้นตอนประมวลผล RealTimeSub](https://github.com/Ttggg5/RealTimeSub#how-it-works) |
 
-## ตารางเปรียบเทียบตัวหลัก
+## เวอร์ชันอ้างอิงและผล build จากต้นทาง
 
-| โปรเจกต์ | ดาว | ใบอนุญาตโค้ด | อัปเดตล่าสุด | จุดที่ตรง/ไม่ตรงกับเรา |
-| --- | ---: | --- | --- | --- |
-| [R-Dilipkumar/LiveSub-Offline-Translator](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator) | 29 | MIT | 24 ธ.ค. 2569 | ตรงที่สุด: Kotlin/Compose, เสียงในเครื่อง+ไมค์, Sherpa-ONNX, ML Kit 59 ภาษารวมไทย, ซับลอย, ประวัติ, Quick Settings tile, มี release หลายรุ่น โมเดล SenseVoice เด่นญี่ปุ่น/จีน/เกาหลี โหมดทันทีมีโมเดลหลายภาษารวม EN/ZH/JA |
-| [MagNorns/LiveSub](https://github.com/MagNorns/LiveSub) | 9 | MIT | 20 ธ.ค. 2569 | Android+macOS, SenseVoice/Whisper, ปลายทางมีไทยใน preset, มีโหมด BYOK คลาวด์ แต่โครงรวมสองแพลตฟอร์มและเส้นทางแปลฟรีในตัวไม่ชัดเท่า ML Kit ต้องตรวจโค้ดก่อนเชื่อ |
-| [siam38/LiveSub-Pro](https://github.com/siam38/LiveSub-Pro) | 4 | MIT | 12 พ.ย. 2569 | สูตรเดียวกัน Sherpa-ONNX + ML Kit แต่ใหม่และเล็กกว่า และมีโฟลเดอร์ชื่อ `keystore` ใน repo เป็นสัญญาณให้ระวังเรื่องการจัดการกุญแจ ไม่เลือกเป็นฐาน |
-| [DR1N0/loud-caption](https://github.com/DR1N0/loud-caption) | 7 | MIT | 20 ต.ค. 2569 | Flutter, SenseVoice+Silero VAD, แปลในเครื่องด้วยโมเดล Hy-MT2 ขนาดราว 1.08 GB เน้นฟังเสียงรอบตัวตัวอักษรใหญ่ ไม่ใช่ซับลอยทับหนัง โมเดลแปลหนักมากสำหรับมือถือทั่วไป |
-| [zmxhot/InstantCaption](https://github.com/zmxhot/InstantCaption) | 49 | Apache-2.0 | 19 ต.ค. 2569 | แปลสดด้วย LLM ในเครื่องและ NPU แนวคิดน่าสนใจแต่หนักและผูกกับฮาร์ดแวร์ ไม่เหมาะเป็นฐานรุ่นแรก |
-| [samoylenkodmitry/live-captions](https://github.com/samoylenkodmitry/live-captions) | 8 | ไม่มีใบอนุญาต | 6 มิ.ย. 2569 | ไม่มีไฟล์ LICENSE แปลว่าไม่มีสิทธิ์คัดลอกโค้ดไปใช้ต่อ อ่านเป็นแนวคิดได้เท่านั้น ห้ามยกโค้ดมา |
-| [SoCalled-Panda/livelens](https://github.com/SoCalled-Panda/livelens) | 2 | GPL-3.0 | 2 ก.ย. 2569 | ใช้โค้ดแล้วงานต่อยอดต้องเป็น GPL ด้วย ไม่เข้ากับแผน MIT ของเรา ข้าม |
-| [b1aNaa/samsung-live-caption-translator](https://github.com/b1aNaa/samsung-live-caption-translator) | 2 | MIT | 1 ธ.ค. 2569 | แปลข้อความจาก Live Caption ของระบบ Samsung อีกชั้น แนวคิดเลี่ยงปัญหา DRM น่าสนใจสำหรับเฟสหลัง แต่ผูกกับเครื่อง Samsung และภาษาจำกัด |
+- ใช้ tag `v1.6.0` ที่ commit `a6617901610cb21cc311044aa2c0b30113cf5c1d` แพ็กเกจ `io.github.rdilipkumar.livesub` กำหนด `minSdk 29`, `targetSdk 35` และ `compileSdk 36.1` รองรับ `arm64-v8a`, `armeabi-v7a` และ `x86_64` [หน้ารุ่น](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/releases/tag/v1.6.0), [การตั้งค่า Gradle](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/blob/a6617901610cb21cc311044aa2c0b30113cf5c1d/app/build.gradle.kts#L7-L20)
+- GitHub Actions ของต้นทางใช้ Temurin JDK 21 ตรวจ SDK platform `android-36.1` และ Build Tools `36.0.0` ที่ commit นี้ทั้ง build และ JVM tests ผ่าน งาน build ตรวจไฟล์ ZIP และลายเซ็น APK แล้ว หน้ารุ่น GitHub มี `LiveSub-v1.6.0.apk` ที่ต้นทางเซ็นด้วยกุญแจ debug [การตั้งค่า CI](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/blob/a6617901610cb21cc311044aa2c0b30113cf5c1d/.github/workflows/android-build.yml#L29-L55), [ผล build](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/actions/runs/51666317881/job/159707551580), [ผล JVM tests](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/actions/runs/51666317914)
+- ขั้นตอน build บน Windows ตำแหน่ง APK ที่ได้ และวิธีส่งไปติดตั้งอยู่ใน [คู่มือทำงานบนเครื่อง](HANDOFF_LOCAL.md)
 
-เครื่องมือพื้นฐานที่ทุกตัวใช้ร่วมกันและเราจะใช้ด้วย:
+## ขอบเขตการประเมิน
 
-- [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) — Apache-2.0 เอนจินถอดเสียงในเครื่อง มีตัวอย่าง Android และคลังโมเดล
-- [ggml-org/whisper.cpp](https://github.com/ggml-org/whisper.cpp) — MIT ทางเลือกถอดเสียงอีกสาย แต่การสตรีมสดต้องประกอบเองมากกว่า Sherpa-ONNX
+ตั้ง **Settings → Preferred latency → About 1 second** แล้วเลือก **SenseVoice** ในหน้า **Models** เพื่อใช้รุ่น `sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17` เลือกภาษาต้นทางทีละภาษาให้ตรงกับคลิปและตั้งปลายทางเป็น **Thai** ทั้งสามรอบ เมื่อโหลดโมเดลที่ต้องใช้ครบแล้วให้ทดสอบออฟไลน์ด้วยไฟล์คลิปในเครื่อง Google ระบุว่า ML Kit ใช้ภาษาอังกฤษเป็นภาษากลางสำหรับจีน → ไทยและญี่ปุ่น → ไทย จึงควรบันทึกด้วยว่าความผิดพลาดมาจากการถอดเสียงหรือการแปลเมื่อแยกได้ [การตั้งค่า SenseVoice](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/blob/a6617901610cb21cc311044aa2c0b30113cf5c1d/app/src/main/java/com/example/asr/ModelManager.kt#L285-L305), [ภาษาที่ ML Kit รองรับ](https://developers.google.com/ml-kit/language/translation/translation-language-support), [วิธีแปลระหว่างภาษาที่ไม่ใช่ภาษาอังกฤษ](https://developers.google.com/ml-kit/language/translation#limitations)
 
-## ข้อสรุปและทางที่เลือก
+## ประเด็นก่อนเลือก fork หรือเขียนเอง
 
-1. **เฟส 0 ลองตัวจริงก่อนเขียนเอง** build และติดตั้ง LiveSub-Offline-Translator บนโทรศัพท์ผู้ใช้ ทดสอบอังกฤษ จีน ญี่ปุ่น → ไทย ด้วยคลิปจริง วัดความหน่วง ความเข้าใจ แบตและความร้อน
-2. **ถ้าผ่าน** ต่อยอดแบบ fork ภายใต้ MIT เก็บประกาศลิขสิทธิ์และเครดิตต้นทางไว้ครบ แล้วเปลี่ยนชื่อ แพ็กเกจ UI ภาษาไทย ค่าเริ่มต้นสามภาษา และระบบอัปเดต R2 ของเรา การ fork ต้องทำบนคอมผู้พัฒนาและบันทึกที่มาของโค้ดใน repo ให้ชัด
-3. **ถ้าไม่ผ่าน** (ช้า แปลไทยแย่ หรือโครงโค้ดดูแลยาก) เขียนเองแบบ native ตามแผน โดยใช้โปรเจกต์เหล่านี้เป็นแบบอ้างอิงเชิงสถาปัตยกรรม ไม่คัดลอกโค้ดที่ไม่มีสิทธิ์
-4. **ใบอนุญาตโมเดลแยกจากใบอนุญาตโค้ด** โค้ด MIT ไม่ได้แปลว่าโมเดลทุกตัวใช้เชิงพาณิชย์ได้ SenseVoice, Moonshine บางภาษา, Kroko และโมเดลอื่นมีเงื่อนไขของตัวเอง ต้องทำตารางใบอนุญาตโมเดลในเฟส 0 ก่อนตัดสินโมเดลค่าเริ่มต้น
+- **ใบอนุญาต** โค้ด LiveSub ใช้ MIT ส่วน SenseVoice ใช้ FunASR Model License และ ML Kit มีข้อกำหนดเรื่องเครดิตและแบรนด์ของ Google ตรวจสิทธิ์ของโมเดลที่ใช้จริงในเฟส 0 ก่อนเลือกโมเดลค่าเริ่มต้นสำหรับ APK แจก และเก็บหลักฐานใน [บัญชีใบอนุญาตโมเดล](MODEL_LICENSES.md) [ใบอนุญาต LiveSub และไลบรารี](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/blob/a6617901610cb21cc311044aa2c0b30113cf5c1d/README.md#license), [แนวทางการใช้ ML Kit](https://developers.google.com/ml-kit/language/translation/translation-terms)
+- **ความเป็นส่วนตัว** LiveSub เช็กอัปเดตกับ GitHub เมื่อเปิดแอป และระบุว่า ML Kit อาจส่งสถิติการใช้งานแบบไม่ระบุตัวตน บน Android 10 ต้นทางระบุว่าข้อความแปลอาจอยู่ใน system log ที่รวมใน bug report ต้องตรวจพฤติกรรมของ SDK ให้ตรงกับนโยบาย MobileSub และใช้ manifest บน R2 สำหรับอัปเดต [ข้อมูลความเป็นส่วนตัวของ LiveSub](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/blob/a6617901610cb21cc311044aa2c0b30113cf5c1d/README.md#privacy)
+- **ไฟล์โมเดล** ต้นทางโหลดไฟล์ ASR ต่อได้และตรวจไฟล์ที่แตกออกมา แต่ขั้นตอนติดตั้ง ASR ไม่มีการเปรียบเทียบกับ SHA-256 ที่ตรึงไว้ ส่วน Silero VAD และ GTCRN มีค่า SHA-256 อยู่แล้ว ตรวจที่มาของ Sherpa-ONNX AAR ที่ดึงผ่าน `com.bihe0832.android:lib-sherpa-onnx` ก่อนนำไปแจก [การติดตั้ง ASR](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/blob/a6617901610cb21cc311044aa2c0b30113cf5c1d/app/src/main/java/com/example/asr/ModelManager.kt#L1134-L1185), [ค่า SHA-256 ของ VAD และ GTCRN](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/blob/a6617901610cb21cc311044aa2c0b30113cf5c1d/app/src/main/java/com/example/asr/ModelManager.kt#L473-L486), [รายการ dependency](https://github.com/R-Dilipkumar/LiveSub-Offline-Translator/blob/a6617901610cb21cc311044aa2c0b30113cf5c1d/gradle/libs.versions.toml)
+- **Android SDK และขอบเขตแอป** APK อ้างอิงใช้ target API 35 ตามซอร์สรุ่นที่เลือก เมื่อเริ่มโค้ด MobileSub ให้ยืนยัน target SDK รุ่นเสถียรล่าสุดอีกครั้ง และทดสอบพฤติกรรม MediaProjection, Foreground Service และ overlay หลังปรับ target งาน UI ของ MobileSub ยังต้องเพิ่มภาษาไทย จำกัดภาษาต้นทางที่เลือกได้ และตรึงปลายทางเป็นภาษาไทย [Android 17 API 37](https://developer.android.com/about/versions/17/setup-sdk), [Android 18 API 38 Beta](https://developer.android.com/about/versions/18/release-notes)
 
-## สิ่งที่ยังไม่ได้พิสูจน์จากการสำรวจนี้
+## สถานะเฟส 0
 
-- ยังไม่ได้ build หรือติดตั้งโปรเจกต์ใดบนโทรศัพท์จริงของผู้ใช้ คุณภาพซับไทยและความเร็วบนเครื่องนั้นยังเป็นคำถามเปิดของเฟส 0
-- ตัวเลขขนาดโมเดลและความสามารถใน README ต้นทางยังไม่ได้วัดซ้ำ
-- ยังไม่ได้อ่านโค้ดต้นทางทุกบรรทัด การตัดสิน fork ต้องหลังอ่านโครงโค้ดและลอง build จริง
+ตามคำขอล่าสุด ใช้ LiveSub รุ่นที่ระบุเป็นฐานชั่วคราวและทำ APK ของ MobileSub ให้ผู้ใช้ทดสอบเอง การเลือกนี้อาศัยความใกล้เคียงของระบบจับเสียง โครงแอป และโมเดลกับแผนโครงการ ยังรอผลประเมินความเข้าใจ ความหน่วง p50/p95 และแบตกับความร้อนหลังใช้งาน 30 นาทีบน Infinix ครบสามคู่ภาษา รวมถึงข้อสรุปเรื่องใบอนุญาตก่อนปล่อยรุ่นแจก ดู [เกณฑ์เฟส 0](PLAN.md#6-เฟสงานและประตูผ่าน-gate)
