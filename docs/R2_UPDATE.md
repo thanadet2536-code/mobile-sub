@@ -1,77 +1,62 @@
-# ระบบอัปเดตผ่าน Cloudflare R2
+# อัปเดต MobileSub ผ่าน Cloudflare R2
 
-ใช้รูปแบบเดียวกับ PostureCoach ที่ใช้งานจริงอยู่แล้ว เพื่อให้ดูแลง่ายและใช้เครื่องมือชุดเดียวกัน
+MobileSub อ่าน `latest.json` จาก URL HTTPS ที่กำหนดตอน build ด้วย `MOBILESUB_UPDATE_MANIFEST_URL` รองรับทั้ง Gradle property และ environment variable ถ้าเว้นว่าง แอปใช้ซับได้ตามปกติโดยปิดการตรวจอัปเดต ขณะนี้ยังไม่มี URL R2 ของโครงการใน repo [การตั้งค่า Gradle](../app/build.gradle.kts)
 
-## ที่อยู่ไฟล์
+## ตั้งค่า URL และลายเซ็น
 
-- Bucket: `school-apps-updates` (เปิดสาธารณะผ่านโดเมน `updates.krusabai.com`)
-- โฟลเดอร์ของแอปนี้: `mobile-sub/`
-- Manifest: `https://updates.krusabai.com/mobile-sub/latest.json`
-- ไฟล์ APK: `https://updates.krusabai.com/mobile-sub/MobileSub-v<versionName>.apk`
+1. เลือกโดเมน HTTPS สาธารณะที่ชี้ไปยัง bucket และเส้นทางคงที่ เช่น `https://updates.example.com/mobilesub/` ตั้งกฎ CDN ให้เคารพ `Cache-Control: no-store` ของ `latest.json` และให้ URL ของ APK ตอบไฟล์ตรง คำขออัปเดตใช้โดเมนเดียวกันกับ manifest [โดเมนสาธารณะของ R2](https://developers.cloudflare.com/r2/buckets/public-buckets/)
+2. กำหนด `MOBILESUB_UPDATE_MANIFEST_URL` เป็น URL เต็มของ `latest.json` ก่อน build APK ตัวแรกที่จะอยู่ในช่องทางอัปเดต ใช้ `applicationId` เดิม `com.thanadet.mobilesub` และเพิ่ม `versionCode` ทุกครั้งที่ปล่อยรุ่น
+3. เซ็น APK ด้วย keystore ประจำที่เก็บและสำรองนอก repo ใช้ใบรับรองใบเดิมในการทดสอบอัปเดตทับและในการปล่อยจริง APK ที่ใช้ package suffix สำหรับทดสอบติดตั้งแยกจากรุ่นแจก [การเซ็น APK](https://developer.android.com/studio/publish/app-signing)
 
-ณ 26 ธ.ค. 2569 manifest นี้ยังตอบ 404 เพราะยังไม่มี APK รุ่นแรก ห้ามอัปโหลด manifest หลอกหรือรุ่นที่ไม่มีไฟล์จริง แอปต้องรับมือ 404/เน็ตหลุดโดยไม่พังและไม่รบกวนผู้ใช้
+## สัญญาไฟล์ manifest
 
-## รูปแบบ latest.json
+| ช่อง | ความหมาย |
+| --- | --- |
+| `schemaVersion` | เวอร์ชันโครงสร้าง ปัจจุบันคือ `1` |
+| `packageName` | ต้องตรงกับ package ของ MobileSub รุ่นแจก |
+| `versionCode`, `versionName` | อ่านจาก APK ที่เซ็นแล้ว แอปใช้ `versionCode` ตัดสินว่ามีรุ่นใหม่ |
+| `minSdk` | API ขั้นต่ำจาก APK แอปเสนออัปเดตเมื่อ Android ของเครื่องรองรับ |
+| `apkUrl` | URL HTTPS บน origin เดียวกับ manifest เส้นทางผูกกับ versionCode และ SHA-256 ของไฟล์ |
+| `bytes`, `sha256` | ขนาดจริงเป็นไบต์และ SHA-256 ตัวพิมพ์เล็ก 64 หลักของ APK |
+| `publishedAt` | เวลาที่จัดทำ manifest ใน UTC |
 
-```json
-{
-  "versionName": "0.1.0",
-  "versionCode": 1,
-  "apkUrl": "https://updates.krusabai.com/mobile-sub/MobileSub-v0.1.0.apk",
-  "sha256": "<sha256 ของไฟล์ APK ตัวพิมพ์เล็ก>",
-  "sizeBytes": 12345678,
-  "releaseNotesTh": "บันทึกเปลี่ยนแปลงภาษาไทยสั้น ๆ",
-  "minSupportedVersionCode": 0,
-  "forceUpdate": false,
-  "publishedAt": "2026-12-26T00:00:00.000Z"
-}
+[latest.json.example](../update/latest.json.example) ใช้เป็นตัวอย่างโครงสร้าง เมื่อจะเผยแพร่ให้สคริปต์อ่านค่าจาก APK จริง
+
+## ตรวจและปล่อยรุ่น
+
+ใช้ Node.js 22 ขึ้นไป, JDK และ Android SDK Build Tools ซึ่งมี `aapt2` และ `apksigner.jar` กำหนด `ANDROID_HOME` หรือ `ANDROID_BUILD_TOOLS` ให้ชี้ไปยังเครื่องมือที่ติดตั้งแล้ว คำสั่งแรกตรวจลายเซ็น อ่าน package/version/minSdk และพิมพ์ manifest ในเครื่อง
+
+```powershell
+node scripts/release-r2.mjs .\app\build\outputs\apk\release\app-release.apk https://updates.example.com/mobilesub/
+node scripts/verify-update.mjs update/latest.json.example
 ```
 
-ตัวอย่างไฟล์อยู่ใน `update/latest.json.example` เป็นเพียงตัวอย่างรูปแบบ ห้ามอัปขึ้น R2 ทั้งอย่างนั้น
+สำหรับการเผยแพร่จริง ให้ใช้ AWS CLI v2 ที่รองรับ conditional write และข้อมูลยืนยันตัวตน R2 ของ bucket ผ่าน credential chain ของ AWS CLI เช่น `AWS_PROFILE` หรือ secrets ใน CI กำหนด `R2_ACCOUNT_ID`, `R2_BUCKET` และ `MOBILESUB_SIGNER_SHA256` ซึ่งเป็น fingerprint SHA-256 ของใบรับรองที่ใช้เซ็นรุ่นแจก แล้วใช้ URL ฐานจริงแทนโดเมนตัวอย่าง [AWS CLI สำหรับ R2](https://developers.cloudflare.com/r2/examples/aws/aws-cli/), [การเขียนแบบมีเงื่อนไขใน R2](https://developers.cloudflare.com/r2/api/s3/api/#object-level-operations)
 
-กฎของ manifest:
-
-- `versionCode` เพิ่มขึ้นเสมอ ห้ามใช้ซ้ำหรือลดลง
-- `sha256` และ `sizeBytes` ต้องตรงไฟล์ APK จริงทุกตัวอักษร/ไบต์
-- `forceUpdate` ใช้เฉพาะเมื่อรุ่นเก่าใช้ต่อไม่ได้จริง และต้องมีเหตุผลในบันทึกปล่อยรุ่น
-- อัป APK ก่อน ตรวจว่าเปิดได้และขนาดตรง แล้วจึงเขียนทับ `latest.json` เป็นขั้นสุดท้ายเสมอ เพื่อไม่ให้ผู้ใช้เห็นรุ่นที่ไฟล์ยังมาไม่ถึง
-
-## พฤติกรรมในแอป
-
-- เช็กอัปเดตเงียบ ๆ วันละครั้งเมื่อมีเน็ต และมีปุ่ม "ตรวจการอัปเดต" ในตั้งค่า
-- เจอรุ่นใหม่: แสดงเวอร์ชัน ขนาดไฟล์ และบันทึกเปลี่ยนแปลงภาษาไทย ให้ผู้ใช้กดดาวน์โหลดเอง ไม่บังคับยกเว้น `forceUpdate`
-- ดาวน์โหลดในแอปพร้อมแถบความคืบหน้า หยุด/โหลดต่อได้ถ้าทำได้
-- ตรวจ SHA-256 ก่อนเปิดตัวติดตั้งเสมอ ไม่ตรงให้ลบไฟล์และแจ้งผู้ใช้ ห้ามติดตั้ง
-- เปิดตัวติดตั้งของ Android ให้ผู้ใช้ยืนยันเอง แอปติดตั้งเงียบเองไม่ได้และไม่ควรพยายาม
-- APK ทุกรุ่นต้องเซ็นด้วย keystore เดียวกันตลอดไปและชื่อแพ็กเกจเดิม ไม่อย่างนั้นอัปเดตทับไม่ได้
-
-## ขั้นตอนปล่อยรุ่น
-
-1. เพิ่ม `versionName`/`versionCode` ในโค้ด บันทึกเปลี่ยนแปลงภาษาไทย
-2. Build APK release เซ็นด้วย keystore ประจำ (อยู่นอก repo)
-3. ทดสอบติดตั้งทับรุ่นก่อนบนโทรศัพท์จริง ข้อมูลและโมเดลต้องอยู่ครบ
-4. รันสคริปต์ปล่อยรุ่น (ต้องล็อกอิน wrangler ด้วยบัญชีเจ้าของ bucket ไว้ก่อน):
-
-```bash
-node scripts/release-r2.mjs \
-  --apk path/to/MobileSub-v0.1.0.apk \
-  --version 0.1.0 \
-  --code 1 \
-  --notes "รุ่นแรก อังกฤษ จีน ญี่ปุ่น แปลเป็นซับไทยในเครื่อง"
+```powershell
+node scripts/release-r2.mjs .\app\build\outputs\apk\release\app-release.apk https://updates.example.com/mobilesub/ --publish
+node scripts/verify-update.mjs https://updates.example.com/mobilesub/latest.json
 ```
 
-สคริปต์จะคำนวณ SHA-256 และขนาด อัป APK ขึ้น `mobile-sub/` ก่อน ตรวจไฟล์ปลายทาง แล้วจึงอัป `latest.json` และตรวจซ้ำทั้งสองไฟล์
+สคริปต์อัปโหลด APK ไปที่เส้นทางถาวรก่อน ตรวจขนาดและ SHA-256 จาก URL สาธารณะ แล้วอัปโหลด `latest.json` เป็นขั้นสุดท้ายด้วยเงื่อนไข ETag เพื่อป้องกันการเขียนทับขณะมีคนปล่อยอีกรุ่นพร้อมกัน ถ้าคำสั่งหยุดหลังอัปโหลด APK แล้ว ใช้คำสั่งเดิมซ้ำได้เมื่อไฟล์ APK ยังเป็นไบต์ชุดเดิม คำสั่งตรวจ URL จะอ่าน manifest และดาวน์โหลด APK เพื่อยืนยันขนาดกับ SHA-256 อีกครั้ง
 
-5. รันตัวตรวจอิสระอีกครั้ง:
+## การอัปเดตบนโทรศัพท์
 
-```bash
-node scripts/verify-update.mjs
-```
+เมื่อตั้ง URL แล้ว WorkManager ตรวจรุ่นโดยประมาณวันละครั้งเมื่อเชื่อมเครือข่ายและเก็บข้อมูลรุ่นใหม่ไว้ในเครื่อง ผู้ใช้กดตรวจเองจากหน้าตั้งค่าได้ เมื่อผู้ใช้เลือกติดตั้ง แอปตรวจขนาด, SHA-256, package, เวอร์ชัน, API ขั้นต่ำ และใบรับรองของ APK ก่อนเปิดหน้าติดตั้งของ Android การอนุญาตให้ MobileSub ติดตั้งแอปจากแหล่งนี้และการยืนยันติดตั้งขึ้นกับการตั้งค่าระบบ [สิทธิ์ติดตั้ง APK](https://developer.android.com/reference/android/content/pm/PackageManager#canRequestPackageInstalls())
 
-6. เปิด manifest จริงและยืนยันว่าเวอร์ชัน ขนาด และ SHA ตรงกับ APK ที่ปล่อย บันทึกผลไว้ในบันทึกปล่อยรุ่น ห้ามอ้างว่าปล่อยสำเร็จจากแค่คำสั่งอัปโหลดไม่ error
+ก่อนระบุว่าเฟส 4 ผ่าน ให้ลองติดตั้ง APK รุ่นก่อนจากช่องทางจริง โหลดโมเดลและเก็บประวัติหนึ่งเซสชัน จากนั้นปล่อย APK ใหม่ที่เซ็นด้วยใบเดิมและมี versionCode สูงกว่า ทดสอบอัปเดตผ่าน MobileSub บนเครื่องจริงแล้วตรวจว่าโมเดลและประวัติยังเปิดได้ การเผยแพร่ไปยัง R2 และการทดสอบบนโทรศัพท์ยังรอ bucket, URL และเครื่องจริง
 
-## ความปลอดภัย
+## สิ่งที่ต้องมีก่อนปล่อยรุ่นแรก (ตรวจ 27 ธ.ค. 2569)
 
-- ห้ามใส่ Cloudflare token, keystore หรือรหัสผ่านลง repo เด็ดขาด ใช้ `wrangler login` บนเครื่องผู้ปล่อย หรือ secret ของ CI เท่านั้น
-- ถ้าจะให้ GitHub Actions อัป R2 เอง ต้องตั้ง secret แยกและจำกัดสิทธิ์ token ให้แคบที่สุด งานนี้ยังไม่ทำในโครงตั้งต้น
-- ไฟล์บน R2 เป็นสาธารณะ ใครมีลิงก์ก็โหลดได้ จึงห้ามวางไฟล์อื่นที่ไม่ใช่ APK และ manifest ไว้ในโฟลเดอร์นี้
+บนเครื่อง build ของ Kang ยังไม่มีสิ่งเหล่านี้ สคริปต์ทั้งสองรันได้ และ `node scripts/verify-update.mjs update/latest.json.example` ผ่าน แต่ยังไม่เคยมีการเผยแพร่ จึงต้องเตรียมให้ครบก่อนใช้ `--publish`
+
+1. Bucket บน Cloudflare R2 พร้อมโดเมน HTTPS สาธารณะที่ตอบไฟล์ตรง และ URL ฐานที่ลงท้ายด้วย `/` ตามหัวข้อด้านบน
+2. keystore ของรุ่นแจกที่เก็บนอก repo และสำรองอย่างน้อยสองที่ ใช้ใบเดียวกันตลอดอายุของ `com.thanadet.mobilesub` เพราะเมื่อเปลี่ยนใบแล้วจะอัปเดตทับไม่ได้อีก ตั้ง `MOBILESUB_KEYSTORE`, `MOBILESUB_STORE_PASSWORD`, `MOBILESUB_KEY_ALIAS` และ `MOBILESUB_KEY_PASSWORD` ในสภาพแวดล้อมของ shell ที่ build
+3. `MOBILESUB_UPDATE_MANIFEST_URL` เป็น URL เต็มของ `latest.json` ต้องตั้งก่อนทุกครั้งที่ build APK รุ่นแจก เพราะ URL ถูกฝังใน `BuildConfig`
+4. AWS CLI v2 ที่มีข้อมูลลับ R2 ใน credential chain พร้อม `R2_ACCOUNT_ID` และ `R2_BUCKET`
+5. `MOBILESUB_SIGNER_SHA256` คือ fingerprint SHA-256 ของใบรับรองใน keystore ดูได้ด้วย `keytool -list -v -keystore <ไฟล์> -alias <ชื่อ>` แล้วอ่านบรรทัด SHA256 ให้ตัดเครื่องหมายทวิภาคออก
+6. `versionCode` ใน [app/build.gradle.kts](../app/build.gradle.kts) สูงกว่ารุ่นล่าสุดที่ปล่อย
+
+ลำดับคือ build รุ่นแจกด้วย `.\gradlew.bat :app:assembleRelease` แล้วรัน `node scripts/release-r2.mjs .\app\build\outputs\apk\release\app-release.apk <URL ฐาน>` โดยไม่มี `--publish` เพื่อตรวจว่า manifest ที่พิมพ์ออกมาถูกต้อง จากนั้นจึงเพิ่ม `--publish` และปิดท้ายด้วย `node scripts/verify-update.mjs <URL ฐาน>/latest.json` APK รุ่นทดสอบที่เซ็นด้วยกุญแจทดสอบใช้แพ็กเกจ `com.thanadet.mobilesub.test` และสคริปต์จะปฏิเสธ เพราะตรวจว่าแพ็กเกจต้องเป็นของรุ่นแจก
+
+เมื่อ 27 ธ.ค. 2569 การ build รุ่น 0.1.1 บนเครื่อง Kang สร้าง `app-release-unsigned.apk` ได้ แต่ยังไม่เซ็นเพราะไม่มี keystore และไม่มี URL ของ manifest ในตัว ไฟล์นี้จึงยังใช้ปล่อยไม่ได้ R8 คงชื่อคลาส JNI ของ sherpa-onnx, JNA, Vosk และ registrar ของ ML Kit ไว้ครบ และ `lib/arm64-v8a` อยู่ในไฟล์ครบแปดไฟล์ ต้อง build ใหม่หลังเตรียมข้อ 2 และข้อ 3 ครบ

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_export_srt">Export SRT</string>
+    <string name="history_export_txt">Export TXT</string>
+    <string name="history_export_session">Exports the latest saved session. SRT timing is based on when the captions were saved.</string>
+    <string name="history_export_legacy">Exports older captions together. SRT timing is relative to the first saved caption.</string>
+    <string name="history_export_saved">Subtitle file saved</string>
+    <string name="history_export_failed">Could not save the subtitle file. Try exporting it again.</string>
+</resources>

@@ -1,32 +1,36 @@
-# Android / Gradle
-.gradle/
-build/
-app/build/
-local.properties
 *.iml
-.idea/
-captures/
-.externalNativeBuild/
-.cxx/
-
-# กุญแจและข้อมูลลับ — ห้ามเข้า repo เด็ดขาด
-*.keystore
-*.jks
-key.properties
+.gradle
+.kotlin
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
 .env
-.env.*
-*.p12
-
-# โมเดลและไฟล์ปล่อยรุ่น — ดาวน์โหลด/เก็บแยก ไม่เก็บใน repo
-models/
-*.onnx
-*.bin
-*.gguf
+debug.keystore
+*.jks
+*.keystore
 *.apk
 *.aab
-dist-release/
+*.onnx
+*.tflite
+*.tar.bz2
+**/build/
 
-# ระบบปฏิบัติการและตัวแก้โค้ด
-.DS_Store
-Thumbs.db
-.vscode/
+
+# Local notes and Claude Code files (kept on this computer only)
+CLAUDE.md
+CODE.md
+SESSION.md
+AUDIT.md
+AUDIT_PLAN.md
+Refactoring_plan.md
+.claude/

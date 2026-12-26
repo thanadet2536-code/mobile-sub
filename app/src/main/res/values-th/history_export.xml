@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_export_srt">ส่งออก SRT</string>
+    <string name="history_export_txt">ส่งออก TXT</string>
+    <string name="history_export_session">ส่งออกเซสชันล่าสุดที่บันทึกไว้ เวลาใน SRT อ้างอิงเวลาบันทึกซับ</string>
+    <string name="history_export_legacy">ส่งออกซับเก่ารวมกัน เวลาใน SRT นับจากซับแรกที่บันทึกไว้</string>
+    <string name="history_export_saved">บันทึกไฟล์ซับแล้ว</string>
+    <string name="history_export_failed">บันทึกไฟล์ซับไม่ได้ ลองส่งออกอีกครั้ง</string>
+</resources>

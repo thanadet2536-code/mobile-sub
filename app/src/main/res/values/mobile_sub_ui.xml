@@ -1,0 +1,32 @@
+<resources>
+    <string name="mobile_language_to">Translate speech to %1$s</string>
+    <string name="mobile_input_title">Audio source</string>
+    <string name="mobile_mandarin">Mandarin Chinese</string>
+    <string name="mobile_start_denied">Android did not allow subtitles to start. Keep MobileSub open and try again.</string>
+    <string name="mobile_google_branding">Google Translate attribution</string>
+    <string name="mobile_caption_title">Live subtitles</string>
+    <string name="mobile_try_microphone">Stop and switch to microphone</string>
+    <string name="mobile_overlay_touch_through">Touch through subtitles</string>
+    <string name="mobile_overlay_touch_through_text">Tap the app underneath from the subtitle area. Return here to bring back the floating controls.</string>
+    <string name="mobile_save_history">Save subtitle history</string>
+    <string name="mobile_save_history_text">Keep new subtitles on this phone for copying or export.</string>
+    <string name="mobile_clear_history">Clear history</string>
+    <string name="mobile_clear_history_question">Clear all subtitle history?</string>
+    <string name="mobile_clear_history_detail">This permanently deletes the saved subtitles on this phone.</string>
+    <string name="mobile_about">About MobileSub</string>
+    <string name="mobile_about_credits">Based on LiveSub (MIT). Speech recognition uses SenseVoiceSmall (FunASR Model License) with Sherpa-ONNX (Apache 2.0). Silero VAD and GTCRN are MIT-licensed.</string>
+    <string name="mobile_about_privacy">Google Translate powers on-device translation through ML Kit. Text and translations stay on the phone. When the phone is online, ML Kit may contact Google to download models or send diagnostic and usage data.</string>
+    <string name="mobile_google_disclaimer">Google powers translations in this service and disclaims all related express and implied warranties, including accuracy, reliability, merchantability, fitness for a particular purpose and noninfringement.</string>
+    <string name="mobile_ml_kit_terms">ML Kit terms and privacy</string>
+    <string name="mobile_updates_title">App updates</string>
+    <string name="update_not_configured">This build has no update server configured.</string>
+    <string name="update_current">No newer compatible update is available.</string>
+    <string name="update_check_failed">Could not check for an update. Check your connection and try again.</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_allow_install">Allow MobileSub to install apps in Android settings, then return and tap Download and install again.</string>
+    <string name="update_download_failed">The update could not be downloaded or verified. Try again.</string>
+    <string name="update_installer_missing">Android could not open the installer.</string>
+    <string name="update_verifying">Downloading and verifying the update…</string>
+    <string name="update_install">Download and install</string>
+</resources>
