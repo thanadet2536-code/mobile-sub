@@ -1,0 +1,32 @@
+# Android / Gradle
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# กุญแจและข้อมูลลับ — ห้ามเข้า repo เด็ดขาด
+*.keystore
+*.jks
+key.properties
+.env
+.env.*
+*.p12
+
+# โมเดลและไฟล์ปล่อยรุ่น — ดาวน์โหลด/เก็บแยก ไม่เก็บใน repo
+models/
+*.onnx
+*.bin
+*.gguf
+*.apk
+*.aab
+dist-release/
+
+# ระบบปฏิบัติการและตัวแก้โค้ด
+.DS_Store
+Thumbs.db
+.vscode/
